@@ -1,20 +1,13 @@
-# AI projekat
+# Borba za teritoriju
 
-Početni desktop projekat u Python-u sa PySide6 (Qt Widgets). Projekat koristi
-PyCharm-ovo virtuelno okruženje `.venv`.
+PySide6 desktop aplikacija za prvu fazu projekta.
 
-## Pokretanje u PyCharm-u
+## Pokretanje
 
-Projekat je podešen da koristi interpreter iz `.venv`. Otvori `main.py` i
-pokreni ga preko **Run**. Ako PyCharm traži interpreter, izaberi postojeći
-projekat interpreter `./.venv/bin/python` (Linux/macOS) ili
-`.venv\\Scripts\\python.exe` (Windows).
+U PyCharm-u otvori `main.py` i izaberi **Run**. Interpreter treba da bude
+projekat virtuelno okruženje `.venv`.
 
-## Instalacija iz terminala
-
-Python 3.10 ili noviji je potreban. Iz korena projekta pokreni:
-
-### Linux / macOS
+Terminal, Linux/macOS:
 
 ```bash
 source .venv/bin/activate
@@ -22,7 +15,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-### Windows PowerShell
+Terminal, Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -30,12 +23,25 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-`main.py` otvara početni prozor sa dugmetom kao primerom povezivanja GUI
-kontrole sa Python funkcijom. Glavnu logiku AI modela dodaj u zaseban modul,
-pa je pozivaj iz prozora.
+## Podešavanje i početak igre
 
-## Qt Designer
+Izaberi režim, boju igrača koji prvi igra, `N` (2–30) i `K` (2–15), pa klikni
+**Započni igru**. U PvC režimu P1/crni je čovek, a P2/beli računar; izbor
+belog znači da računar počinje. U PvP režimu su oba igrača ljudi.
 
-Uz PySide6 je dostupan Qt Widgets Designer za vizuelno pravljenje forme.
-Pokreni `pyside6-designer` iz aktivnog virtuelnog okruženja; alternativno,
-izaberi alat iz PyCharm terminala nakon aktiviranja `.venv`.
+Početna tabla se generiše nasumično. Paleta prikazuje dozvoljene boje; klik na
+dozvoljenu boju je zabeležen kao izbor, ali još ne menja tablu. Promena stanja
+nakon poteza pripada narednoj fazi projekta.
+
+## GUI struktura
+
+```text
+ui/
+├── components/   # Card, BoardCell, BoardView, ColorPalette, ColorSwatchButton,
+│                 # GameSummary, PlayerRow
+├── pages/        # SetupPage, GamePage
+├── main_window.py
+└── styles.py
+```
+
+Stranice se sklapaju od reusable komponenti, a `main.py` pokreće aplikaciju.
