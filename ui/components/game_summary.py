@@ -1,12 +1,10 @@
 from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
 
-from game import GameMode, GameState, Owner, check_game_over, region_sizes
+from domain.models import GameMode, GameResult, GameState, Owner
 from ui.components.player_row import PlayerRow
 
 
 class GameSummary(QWidget):
-    """Reusable current-player, score, and result summary."""
-
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         layout = QVBoxLayout(self)
@@ -46,20 +44,17 @@ class GameSummary(QWidget):
         layout.addWidget(self.result_label)
         layout.addStretch(1)
 
-    def set_state(self, state: GameState) -> None:
-        sizes = region_sizes(state)
-        neutral = state.size * state.size - sizes[Owner.P1] - sizes[Owner.P2]
-        controller = state.controller_by_player[state.current_player]
+    def set_state(self, state: GameState, result: GameResult | None) -> None:
+        controller = state.controller_for(state.current_player)
         color = "Crni" if state.current_player is Owner.P1 else "Beli"
-        self.current_label.setText(f"Na potezu: {color} · {controller}")
+        self.current_label.setText(f"Na potezu: {color} · {controller.label}")
         self.mode_label.setText("PvP" if state.mode is GameMode.PLAYER_VS_PLAYER else "PvC")
-        self.p1_row.set_controller(state.controller_by_player[Owner.P1])
-        self.p2_row.set_controller(state.controller_by_player[Owner.P2])
-        self.p1_row.set_count(sizes[Owner.P1])
-        self.p2_row.set_count(sizes[Owner.P2])
-        self.neutral_count.setText(f"Neutralna: {neutral}")
+        self.p1_row.set_controller(state.controller_for(Owner.P1))
+        self.p2_row.set_controller(state.controller_for(Owner.P2))
+        self.p1_row.set_count(state.owned_count(Owner.P1))
+        self.p2_row.set_count(state.owned_count(Owner.P2))
+        self.neutral_count.setText(f"Neutralna: {state.neutral_count}")
 
-        result = check_game_over(state)
         if result is None:
             self.result_label.hide()
         elif result.draw:

@@ -1,7 +1,10 @@
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from game import GameState, get_legal_moves
+from Controllers.game_end_checker import GameEndChecker
+from Controllers.move_generator import MoveGenerator
+from Controllers.move_validator import MoveValidator
+from domain.models import GameState, Move, MoveValidationResult
 from ui.components.board_view import BoardView
 from ui.components.card import Card
 from ui.components.color_palette import ColorPalette
@@ -9,15 +12,23 @@ from ui.components.game_summary import GameSummary
 
 
 class GamePage(QWidget):
-    """Compose the game summary, board, and selectable palette."""
-
     new_game_requested = Signal()
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        move_generator: MoveGenerator,
+        move_validator: MoveValidator,
+        game_end_checker: GameEndChecker,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setObjectName("Page")
         self.state: GameState | None = None
-        self.selected_color_index: int | None = None
+        self.selected_move: Move | None = None
+        self.last_move_validation: MoveValidationResult | None = None
+        self._move_generator = move_generator
+        self._move_validator = move_validator
+        self._game_end_checker = game_end_checker
 
         page_layout = QVBoxLayout(self)
         page_layout.setContentsMargins(26, 20, 26, 24)
@@ -69,17 +80,35 @@ class GamePage(QWidget):
         board_card.content_layout.addLayout(palette_heading)
 
         self.palette = ColorPalette()
-        self.palette.color_selected.connect(self._on_color_selected)
+        self.palette.color_selected.connect(self.input_move)
         board_card.content_layout.addWidget(self.palette)
 
     def set_state(self, state: GameState) -> None:
         self.state = state
+        self.selected_move = None
+        self.last_move_validation = None
         self.board_dimensions.setText(f"{state.size} × {state.size} · {state.color_count}")
-        self.summary.set_state(state)
+        self.summary.set_state(state, self._game_end_checker.check(state))
         self.board_view.set_state(state)
-        legal_colors = get_legal_moves(state, state.current_player)
-        self.palette.set_palette(state.palette, legal_colors)
-        self.selected_color_index = None
+        legal_moves = self._move_generator.get_legal_moves(state, state.current_player)
+        self.palette.set_palette(
+            state.palette,
+            [move.color_index for move in legal_moves],
+        )
 
-    def _on_color_selected(self, index: int) -> None:
-        self.selected_color_index = index
+    def input_move(self, color_index: int) -> MoveValidationResult | None:
+        if self.state is None:
+            return None
+        move = Move(color_index)
+        validation = self._move_validator.validate(
+            self.state,
+            self.state.current_player,
+            move,
+        )
+        self.last_move_validation = validation
+        if validation.is_valid:
+            self.selected_move = move
+        else:
+            self.selected_move = None
+            self.palette.clear_selection()
+        return validation

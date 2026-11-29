@@ -36,12 +36,30 @@ nakon poteza pripada narednoj fazi projekta.
 ## GUI struktura
 
 ```text
+domain/
+└── models.py
+Controllers/
+├── rules.py
+├── initial_state_factory.py
+├── move_generator.py
+├── move_validator.py
+└── game_end_checker.py
 ui/
-├── components/   # Card, BoardCell, BoardView, ColorPalette, ColorSwatchButton,
-│                 # GameSummary, PlayerRow
-├── pages/        # SetupPage, GamePage
+├── components/
+│   ├── board_cell.py
+│   ├── board_view.py
+│   ├── card.py
+│   ├── color_palette.py
+│   ├── color_swatch_button.py
+│   ├── game_summary.py
+│   └── player_row.py
+├── pages/
+│   ├── game_page.py
+│   └── setup_page.py
 ├── main_window.py
 └── styles.py
+main.py
 ```
 
-Stranice se sklapaju od reusable komponenti, a `main.py` pokreće aplikaciju.
+`GameState` je nepromenljiv snimak stanja. Izabrana boja se validira, ali se
+stanje table još ne menja. `MainWindow` povezuje kontrolere i stranice.

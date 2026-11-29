@@ -1,13 +1,11 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QScrollArea, QSizePolicy, QWidget
 
-from game import GameState, Owner
+from domain.models import GameState, Owner
 from ui.components.board_cell import BoardCell
 
 
 class BoardView(QScrollArea):
-    """Scrollable grid composed from reusable ``BoardCell`` widgets."""
-
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("BoardScroll")

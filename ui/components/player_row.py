@@ -1,11 +1,9 @@
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
-from game import Owner
+from domain.models import Controller, Owner
 
 
 class PlayerRow(QWidget):
-    """Reusable player identity and region-size row."""
-
     def __init__(self, player: Owner, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.player = player
@@ -27,6 +25,6 @@ class PlayerRow(QWidget):
     def set_count(self, count: int) -> None:
         self.count.setText(str(count))
 
-    def set_controller(self, controller: str) -> None:
+    def set_controller(self, controller: Controller) -> None:
         player_name = "P1" if self.player is Owner.P1 else "P2"
-        self.name.setText(f"{player_name} · {controller}")
+        self.name.setText(f"{player_name} · {controller.label}")

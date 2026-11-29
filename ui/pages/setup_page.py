@@ -9,12 +9,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from game import GameMode
+from domain.models import GameConfig, GameMode, Owner
 from ui.components.card import Card
 
 
 class SetupPage(QWidget):
-    """Page for selecting a mode, first color, board size, and palette size."""
 
     start_requested = Signal(object)
 
@@ -75,11 +74,14 @@ class SetupPage(QWidget):
         return title
 
     def _start_game(self) -> None:
+        first_player = (
+            Owner.P1 if self.first_player_combo.currentData() == "p1" else Owner.P2
+        )
         self.start_requested.emit(
-            {
-                "mode": self.mode_combo.currentData(),
-                "first_choice": self.first_player_combo.currentData(),
-                "size": self.size_spin.value(),
-                "color_count": self.color_count_spin.value(),
-            }
+            GameConfig(
+                size=self.size_spin.value(),
+                color_count=self.color_count_spin.value(),
+                mode=self.mode_combo.currentData(),
+                first_player=first_player,
+            )
         )

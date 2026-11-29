@@ -5,8 +5,6 @@ from ui.components.color_swatch_button import ColorSwatchButton
 
 
 class ColorPalette(QWidget):
-    """Single-row palette that emits the selected legal color index."""
-
     color_selected = Signal(int)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -28,18 +26,23 @@ class ColorPalette(QWidget):
         self._selected_index = None
         self._buttons = []
         allowed = set(legal_colors)
+        pixel_size = self._button_size(len(colors))
         for index, color in enumerate(colors):
-            button = ColorSwatchButton(index, color, index in allowed, self)
+            button = ColorSwatchButton(index, color, index in allowed, pixel_size, self)
             button.clicked.connect(lambda _checked=False, choice=index: self._select(choice))
             self._buttons.append(button)
             self._layout.addWidget(button)
-        self._resize_swatches()
 
     def _select(self, index: int) -> None:
         self._selected_index = index
         for button in self._buttons:
             button.setChecked(button.index == index)
         self.color_selected.emit(index)
+
+    def clear_selection(self) -> None:
+        self._selected_index = None
+        for button in self._buttons:
+            button.setChecked(False)
 
     def _clear(self) -> None:
         while self._layout.count():
@@ -48,19 +51,12 @@ class ColorPalette(QWidget):
             if widget is not None:
                 widget.deleteLater()
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt event naming
-        super().resizeEvent(event)
-        self._resize_swatches()
-
-    def _resize_swatches(self) -> None:
-        count = len(self._buttons)
-        if not count:
-            return
-        available = max(0, self.width())
-        spacing = 6
-        if count > 1:
-            spacing = max(2, min(spacing, (available - 28 * count) // (count - 1)))
-        button_size = max(24, min(48, (available - spacing * (count - 1)) // count))
-        self._layout.setSpacing(spacing)
-        for button in self._buttons:
-            button.setFixedSize(button_size, button_size)
+    @staticmethod
+    def _button_size(count: int) -> int:
+        if count <= 8:
+            return 46
+        if count <= 11:
+            return 42
+        if count <= 13:
+            return 38
+        return 34
